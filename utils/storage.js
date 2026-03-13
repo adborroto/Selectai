@@ -1,72 +1,69 @@
 const DEFAULT_ACTIONS = [
   {
-    id: 'translate',
-    name: 'Translate to English',
-    icon: '🌐',
-    mode: 'write',
-    systemPrompt: 'Translate the following text to English. Return only the translation.',
+    id: "translate",
+    name: "Translate to English",
+    icon: "🌐",
+    mode: "write",
+    systemPrompt:
+      "Translate the following text to English. Return only the translation as plain text, no markdown or formatting.",
     enabled: true,
     builtIn: true,
   },
   {
-    id: 'summarize',
-    name: 'Summarize',
-    icon: '📝',
-    mode: 'read',
-    systemPrompt: 'Summarize the following text concisely in 2-3 sentences.',
+    id: "summarize",
+    name: "Summarize",
+    icon: "📝",
+    mode: "read",
+    systemPrompt:
+      "Summarize the following text concisely in 2-3 sentences. Output plain text only, no markdown or formatting.",
     enabled: true,
     builtIn: true,
   },
   {
-    id: 'explain',
-    name: 'Explain',
-    icon: '💡',
-    mode: 'read',
-    systemPrompt: 'Explain the following text in simple terms. Return only the explanation, no preamble.',
+    id: "fix_grammar",
+    name: "Fix Grammar",
+    icon: "🎓",
+    mode: "write",
+    systemPrompt:
+      "Fix grammar and spelling in the following text. Return only the corrected text as plain text, no markdown or formatting.",
     enabled: true,
     builtIn: true,
   },
   {
-    id: 'fix_grammar',
-    name: 'Fix Grammar',
-    icon: '✏️',
-    mode: 'write',
-    systemPrompt: 'Fix grammar and spelling in the following text. Return only the corrected text.',
+    id: "make_formal",
+    name: "Make Formal",
+    icon: "👔",
+    mode: "write",
+    systemPrompt:
+      "Rewrite the following text in a formal, professional tone. Return only the rewritten text as plain text, no options, explanations, markdown, or formatting.",
     enabled: true,
     builtIn: true,
   },
   {
-    id: 'make_formal',
-    name: 'Make Formal',
-    icon: '👔',
-    mode: 'write',
-    systemPrompt: 'Rewrite the following text in a formal, professional tone. Return only the rewritten text, no options or explanations.',
-    enabled: true,
-    builtIn: true,
-  },
-  {
-    id: 'make_casual',
-    name: 'Make Casual',
-    icon: '😊',
-    mode: 'write',
-    systemPrompt: 'Rewrite the following text in a casual, friendly tone. Return only the rewritten text, no options or explanations.',
+    id: "make_casual",
+    name: "Make Casual",
+    icon: "😊",
+    mode: "write",
+    systemPrompt:
+      "Rewrite the following text in a casual, friendly tone. Return only the rewritten text as plain text, no options, explanations, markdown, or formatting.",
     enabled: true,
     builtIn: true,
   },
 ];
 
 const DEFAULT_SETTINGS = {
-  provider: 'gemini',
-  geminiModel: 'gemini-2.5-flash',
-  apiKey: '',
+  provider: "gemini",
+  geminiModel: "gemini-2.5-flash",
+  apiKey: "",
   customActions: [],
   actionOrder: DEFAULT_ACTIONS.map((a) => a.id),
   disabledActions: [],
+  selectionIndicator: "cursor", // 'bubble' | 'cursor' | 'none'
 };
 
 async function getSettings() {
   return new Promise((resolve) => {
-    chrome.storage.local.get(['settings'], (result) => {
+    chrome.storage.local.get(["settings"], (result) => {
       resolve({ ...DEFAULT_SETTINGS, ...(result.settings || {}) });
     });
   });
@@ -80,7 +77,11 @@ async function saveSettings(settings) {
 
 async function getActions() {
   const settings = await getSettings();
-  const { customActions = [], actionOrder = [], disabledActions = [] } = settings;
+  const {
+    customActions = [],
+    actionOrder = [],
+    disabledActions = [],
+  } = settings;
 
   const allActions = [
     ...DEFAULT_ACTIONS.map((a) => ({

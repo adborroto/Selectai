@@ -22,6 +22,11 @@ async function loadSettings() {
         customActions: saved.customActions || [],
         actionOrder: saved.actionOrder || DEFAULT_ACTIONS.map((a) => a.id),
         disabledActions: saved.disabledActions || [],
+        selectionIndicator: (() => {
+          if (saved.selectionIndicator) return saved.selectionIndicator;
+          if (saved.showBubbleOnSelection === false) return "none";
+          return "cursor";
+        })(),
       });
     });
   });
@@ -31,6 +36,7 @@ function renderPage() {
   document.getElementById('provider').value = currentSettings.provider;
   document.getElementById('gemini-model').value = currentSettings.geminiModel;
   document.getElementById('api-key').value = currentSettings.apiKey;
+  document.getElementById('selection-indicator').value = currentSettings.selectionIndicator || "cursor";
   updateModelFieldVisibility();
   renderActionsList();
 }
@@ -185,6 +191,11 @@ function bindDragDrop(container) {
 // ── Bind Events ───────────────────────────────────────────────────────────────
 function bindEvents() {
   // Provider / model — save immediately on change
+  document.getElementById('selection-indicator').addEventListener('change', () => {
+    currentSettings.selectionIndicator = document.getElementById('selection-indicator').value;
+    persist();
+  });
+
   document.getElementById('provider').addEventListener('change', () => {
     currentSettings.provider = document.getElementById('provider').value;
     updateModelFieldVisibility();

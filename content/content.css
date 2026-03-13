@@ -44,6 +44,31 @@
   to   { opacity: 1; transform: scale(1); }
 }
 
+/* ── Wide Cursor ───────────────────────────────────────────────────────────── */
+
+#ai-selection-cursor {
+  position: fixed;
+  width: 4px;
+  background: linear-gradient(135deg, #5b50e8 0%, #8858f0 100%);
+  border-radius: 2px;
+  cursor: pointer;
+  z-index: 2147483646;
+  display: none;
+  animation: selectai-cursor-blink 1.2s ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(91, 80, 232, 0.4);
+  transition: opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+#ai-selection-cursor:hover {
+  opacity: 0.9;
+  box-shadow: 0 0 10px rgba(91, 80, 232, 0.55);
+}
+
+@keyframes selectai-cursor-blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0.35; }
+}
+
 /* ── Menu Card ─────────────────────────────────────────────────────────────── */
 
 #ai-selection-menu {

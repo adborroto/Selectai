@@ -113,6 +113,17 @@ body {
   align-items: center;
 }
 
+.field-checkbox {
+  flex-direction: row;
+}
+
+.field-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
 select,
 input[type="text"],
 input[type="password"],
