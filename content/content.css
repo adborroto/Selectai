@@ -1,0 +1,349 @@
+/* ── SelectAI · Content UI ────────────────────────────────────────────────── */
+/* All selectors are namespaced to avoid collisions with page styles.          */
+
+/* ── Floating Dot ──────────────────────────────────────────────────────────── */
+
+#ai-selection-dot {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #5b50e8 0%, #8858f0 100%);
+  border-radius: 50%;
+  box-shadow: 0 3px 14px rgba(91, 80, 232, 0.45);
+  cursor: pointer;
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: selectai-dot-in 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.14s ease;
+  border: none;
+  outline: none;
+}
+
+#ai-selection-dot:hover {
+  transform: scale(1.12);
+  box-shadow: 0 4px 20px rgba(91, 80, 232, 0.55);
+}
+
+#ai-selection-dot:active {
+  transform: scale(0.92);
+  box-shadow: 0 2px 8px rgba(91, 80, 232, 0.35);
+}
+
+#ai-selection-dot img {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: block;
+}
+
+@keyframes selectai-dot-in {
+  from { opacity: 0; transform: scale(0.3); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ── Menu Card ─────────────────────────────────────────────────────────────── */
+
+#ai-selection-menu {
+  position: fixed;
+  width: 236px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(91, 80, 232, 0.1),
+    0 8px 40px rgba(91, 80, 232, 0.15),
+    0 2px 8px rgba(0, 0, 0, 0.06);
+  z-index: 2147483647;
+  overflow: hidden;
+  animation: selectai-menu-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  font-size: 13px;
+  color: #1a1a2e;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes selectai-menu-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0)  scale(1); }
+}
+
+/* ── Menu Header (brand) ───────────────────────────────────────────────────── */
+
+.ai-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px 10px;
+  background: linear-gradient(135deg, #5b50e8 0%, #8858f0 100%);
+}
+
+.ai-menu-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ai-menu-brand {
+  font-size: 13px;
+  font-weight: 650;
+  color: #fff;
+  letter-spacing: -0.01em;
+  flex: 1;
+}
+
+.ai-menu-preview {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Action List ───────────────────────────────────────────────────────────── */
+
+.ai-action-list {
+  padding: 5px 0;
+}
+
+.ai-action-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  height: 38px;
+  cursor: pointer;
+  transition: background 0.1s ease;
+  user-select: none;
+}
+
+.ai-action-item:hover {
+  background: #f0effe;
+}
+
+.ai-action-item:active {
+  background: #e6e0fd;
+}
+
+.ai-action-icon {
+  font-size: 15px;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.ai-action-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 450;
+  color: #1a1a2e;
+}
+
+/* ── Loading ───────────────────────────────────────────────────────────────── */
+
+.ai-loading-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 16px 16px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.ai-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #e9e6fd;
+  border-top-color: #5b50e8;
+  animation: selectai-spin 0.65s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes selectai-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Result Panel ──────────────────────────────────────────────────────────── */
+
+.ai-result-panel {
+  display: flex;
+  flex-direction: column;
+  animation: selectai-result-in 0.16s ease-out;
+}
+
+@keyframes selectai-result-in {
+  from { opacity: 0; transform: translateX(6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.ai-result-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px 10px;
+  background: linear-gradient(135deg, #5b50e8 0%, #8858f0 100%);
+}
+
+.ai-result-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.75);
+  transition: background 0.1s ease, color 0.1s ease;
+  flex-shrink: 0;
+}
+
+.ai-result-back:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.ai-result-back svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ai-result-title {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: #fff;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.01em;
+}
+
+.ai-result-text {
+  padding: 12px 15px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #1a1a2e;
+  max-height: 210px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ai-result-text::-webkit-scrollbar {
+  width: 3px;
+}
+
+.ai-result-text::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ai-result-text::-webkit-scrollbar-thumb {
+  background: #d4d0f8;
+  border-radius: 3px;
+}
+
+.ai-result-actions {
+  display: flex;
+  gap: 7px;
+  padding: 8px 12px 12px;
+  border-top: 1px solid #f0effe;
+}
+
+/* ── Buttons ───────────────────────────────────────────────────────────────── */
+
+.ai-btn {
+  flex: 1;
+  height: 32px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(91, 80, 232, 0.25);
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  color: #5b50e8;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: background 0.1s ease, border-color 0.1s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ai-btn:hover {
+  background: #f0effe;
+  border-color: rgba(91, 80, 232, 0.4);
+}
+
+.ai-btn:active {
+  background: #e6e0fd;
+}
+
+.ai-btn-primary {
+  background: linear-gradient(135deg, #5b50e8 0%, #8858f0 100%);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(91, 80, 232, 0.35);
+}
+
+.ai-btn-primary:hover {
+  background: linear-gradient(135deg, #4e44d4 0%, #7a4de0 100%);
+  border-color: transparent;
+}
+
+.ai-btn-primary:active {
+  background: linear-gradient(135deg, #4338ca 0%, #6d3ad6 100%);
+  box-shadow: 0 1px 4px rgba(91, 80, 232, 0.25);
+}
+
+/* ── Error ─────────────────────────────────────────────────────────────────── */
+
+.ai-error-row {
+  padding: 12px 15px;
+  font-size: 12px;
+  color: #be123c;
+  line-height: 1.5;
+  background: #fff1f4;
+  margin: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #fecdd3;
+}
+
+.ai-error-row a {
+  color: #5b50e8;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ── Footer ────────────────────────────────────────────────────────────────── */
+
+.ai-menu-footer {
+  border-top: 1px solid #f0effe;
+}
+
+.ai-settings-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  height: 31px;
+  cursor: pointer;
+  color: #a09cc4;
+  font-size: 11.5px;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+.ai-settings-link:hover {
+  background: #f0effe;
+  color: #5b50e8;
+}
+
+.ai-settings-link svg {
+  width: 12px;
+  height: 12px;
+}

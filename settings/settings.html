@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SelectAI — Settings</title>
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+
+  <div class="page">
+
+    <div class="page-header">
+        <img src="../icons/icon48.png" alt="SelectAI" width="48" height="48" />
+      <div>
+        <div class="page-title">SelectAI</div>
+        <div class="page-subtitle">AI Text Selection Assistant</div>
+      </div>
+    </div>
+
+    <!-- API Configuration -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">API Configuration</div></div>
+      <div class="card-body">
+        <div class="field">
+          <label class="field-label" for="provider">Provider</label>
+          <select id="provider">
+            <option value="gemini">Google Gemini</option>
+            <option value="chatgpt">OpenAI ChatGPT</option>
+          </select>
+        </div>
+        <div class="field" id="gemini-model-field">
+          <label class="field-label" for="gemini-model">Gemini Model</label>
+          <select id="gemini-model">
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="api-key">API Key</label>
+          <div class="field-row">
+            <input type="password" id="api-key" placeholder="Paste your API key here…" autocomplete="off" />
+            <button class="btn" id="toggle-key-visibility">Show</button>
+          </div>
+        </div>
+        <div>
+          <button class="btn" id="test-api-btn">Test Connection</button>
+          <div class="test-result" id="test-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">Actions</div></div>
+      <div class="actions-list" id="actions-list">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Custom Actions -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">Add Custom Action</div></div>
+      <div class="card-body">
+        <div class="field">
+          <label class="field-label">Icon &amp; Name</label>
+          <div class="field-row">
+            <input type="text" id="new-icon" placeholder="🔍" style="width:54px;flex-shrink:0;text-align:center;" maxlength="2" />
+            <input type="text" id="new-name" placeholder="Action name…" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">
+            Prompt
+            <span class="field-hint" style="font-weight:400;margin-left:4px;">— use <code style="background:#f0effe;color:#5b50e8;padding:1px 5px;border-radius:4px;font-size:11px;">{{text}}</code> for the selection</span>
+          </label>
+          <textarea id="new-prompt" placeholder="E.g. Translate the following text to Spanish: {{text}}"></textarea>
+        </div>
+        <div>
+          <button class="btn btn-primary" id="add-action-btn">+ Add Action</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Saved indicator -->
+  <div id="saved-indicator">Saved</div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="edit-modal" style="display:none;">
+    <div class="modal">
+      <div class="modal-title">Edit Action</div>
+      <div class="field">
+        <label class="field-label">Icon &amp; Name</label>
+        <div class="field-row">
+          <input type="text" id="edit-icon" style="width:54px;flex-shrink:0;text-align:center;" maxlength="2" />
+          <input type="text" id="edit-name" />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Prompt</label>
+        <textarea id="edit-prompt"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="edit-cancel-btn">Cancel</button>
+        <button class="btn btn-primary" id="edit-save-btn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../utils/storage.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>
