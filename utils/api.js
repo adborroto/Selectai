@@ -1,12 +1,12 @@
-async function callAI({ provider, apiKey, model, systemPrompt, userText }) {
+async function callAI({ provider, apiKey, model, systemPrompt, userText, history = [] }) {
   if (!apiKey) {
     throw new Error('No API key configured. Please add your API key in the extension settings.');
   }
 
   if (provider === 'gemini') {
-    return callGemini({ apiKey, model, systemPrompt, userText });
+    return callGemini({ apiKey, model, systemPrompt, userText, history });
   } else if (provider === 'chatgpt') {
-    return callChatGPT({ apiKey, systemPrompt, userText });
+    return callChatGPT({ apiKey, systemPrompt, userText, history });
   } else {
     throw new Error(`Unknown provider: ${provider}`);
   }
@@ -14,14 +14,17 @@ async function callAI({ provider, apiKey, model, systemPrompt, userText }) {
 
 const GEMINI_API_VERSION = 'v1beta'; // all supported models use v1beta
 
-async function callGemini({ apiKey, model = 'gemini-1.5-flash', systemPrompt, userText }) {
+async function callGemini({ apiKey, model = 'gemini-1.5-flash', systemPrompt, userText, history = [] }) {
   const url = `https://generativelanguage.googleapis.com/${GEMINI_API_VERSION}/models/${model}:generateContent?key=${apiKey}`;
 
   const body = {
+    systemInstruction: { parts: [{ text: systemPrompt }] },
     contents: [
-      {
-        parts: [{ text: `${systemPrompt}\n\n${userText}` }],
-      },
+      ...history.map(({ role, content }) => ({
+        role: role === 'model' ? 'model' : 'user',
+        parts: [{ text: content }],
+      })),
+      { role: 'user', parts: [{ text: userText }] },
     ],
   };
 
@@ -43,13 +46,17 @@ async function callGemini({ apiKey, model = 'gemini-1.5-flash', systemPrompt, us
   return text.trim();
 }
 
-async function callChatGPT({ apiKey, systemPrompt, userText }) {
+async function callChatGPT({ apiKey, systemPrompt, userText, history = [] }) {
   const url = 'https://api.openai.com/v1/chat/completions';
 
   const body = {
     model: 'gpt-4o-mini',
     messages: [
       { role: 'system', content: systemPrompt },
+      ...history.map(({ role, content }) => ({
+        role: role === 'model' ? 'assistant' : 'user',
+        content,
+      })),
       { role: 'user', content: userText },
     ],
   };

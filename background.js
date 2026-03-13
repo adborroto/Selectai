@@ -23,10 +23,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
-async function handleAIRequest({ systemPrompt, userText }) {
+async function handleAIRequest({ systemPrompt, userText, history = [] }) {
   const settings = await getSettings();
   const { provider, apiKey, geminiModel } = settings;
-  const result = await callAI({ provider, apiKey, model: geminiModel, systemPrompt, userText });
+  const result = await callAI({ provider, apiKey, model: geminiModel, systemPrompt, userText, history });
   return { success: true, result };
 }
 

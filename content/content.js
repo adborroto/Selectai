@@ -118,6 +118,16 @@
       list.appendChild(item);
     }
 
+    // Custom on-the-fly action
+    const customItem = document.createElement('div');
+    customItem.className = 'ai-action-item ai-custom-trigger';
+    customItem.innerHTML = `
+      <span class="ai-action-icon">✏️</span>
+      <span class="ai-action-label">Custom prompt…</span>
+    `;
+    customItem.addEventListener('click', () => showCustomInput());
+    list.appendChild(customItem);
+
     const footer = document.createElement('div');
     footer.className = 'ai-menu-footer';
     footer.innerHTML = `
@@ -132,23 +142,47 @@
     menu.appendChild(footer);
   }
 
+  function showCustomInput() {
+    if (!menu) return;
+    menu.innerHTML = `
+      ${MENU_HEADER(currentSelection)}
+      <div class="ai-custom-form">
+        <textarea class="ai-custom-textarea" id="ai-custom-input" placeholder="What do you want to do with this text? (Cmd+Enter to run)"></textarea>
+        <div class="ai-custom-actions">
+          <button class="ai-btn" id="ai-custom-back">Back</button>
+          <button class="ai-btn ai-btn-primary" id="ai-custom-send">Run</button>
+        </div>
+      </div>
+    `;
+    const textarea = menu.querySelector('#ai-custom-input');
+    textarea.focus();
+    menu.querySelector('#ai-custom-back').addEventListener('click', () => openMenu());
+    menu.querySelector('#ai-custom-send').addEventListener('click', () => {
+      const prompt = textarea.value.trim();
+      if (prompt) runAction({ id: 'custom', name: 'Custom', icon: '✏️', mode: 'write', systemPrompt: prompt });
+    });
+    textarea.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+        const prompt = textarea.value.trim();
+        if (prompt) runAction({ id: 'custom', name: 'Custom', icon: '✏️', mode: 'write', systemPrompt: prompt });
+      }
+    });
+  }
+
   // ── Run Action ──────────────────────────────────────────────────────────────
+  // activeSystemPrompt tracks the system prompt across refinements
+  let activeSystemPrompt = '';
+
   function runAction(action) {
     const selectedText = currentSelection;
     if (!selectedText) return;
 
-    menu.innerHTML = `
-      ${MENU_HEADER(selectedText)}
-      <div class="ai-loading-row">
-        <div class="ai-spinner"></div>${escapeHtml(action.name)}…
-      </div>
-    `;
-
-    const systemPrompt = action.systemPrompt.replace('{{text}}', selectedText);
+    activeSystemPrompt = action.systemPrompt.replace('{{text}}', selectedText);
+    showLoading(action);
 
     try {
       chrome.runtime.sendMessage(
-        { type: 'AI_REQUEST', systemPrompt, userText: selectedText },
+        { type: 'AI_REQUEST', systemPrompt: activeSystemPrompt, userText: selectedText, history: [] },
         (response) => {
           if (chrome.runtime.lastError) {
             showResultError('Extension was reloaded — please refresh the page.', action);
@@ -158,12 +192,59 @@
             showResultError(response?.error || 'Unknown error.', action);
             return;
           }
-          showResult(action, response.result);
+          const history = [
+            { role: 'user', content: selectedText },
+            { role: 'model', content: response.result },
+          ];
+          showResult(action, response.result, history);
         }
       );
     } catch (_) {
       showResultError('Extension was reloaded — please refresh the page.', action);
     }
+  }
+
+  function refineAction(action, refinement, history) {
+    showLoading(action, 'Refining');
+    try {
+      chrome.runtime.sendMessage(
+        { type: 'AI_REQUEST', systemPrompt: activeSystemPrompt, userText: refinement, history },
+        (response) => {
+          if (chrome.runtime.lastError) {
+            showResultError('Extension was reloaded — please refresh the page.', action);
+            return;
+          }
+          if (!response?.success) {
+            showResultError(response?.error || 'Unknown error.', action);
+            return;
+          }
+          const nextHistory = [
+            ...history,
+            { role: 'user', content: refinement },
+            { role: 'model', content: response.result },
+          ];
+          showResult(action, response.result, nextHistory);
+        }
+      );
+    } catch (_) {
+      showResultError('Extension was reloaded — please refresh the page.', action);
+    }
+  }
+
+  function showLoading(action, verb = null) {
+    if (!menu) return;
+    menu.innerHTML = `
+      <div class="ai-result-panel">
+        <div class="ai-result-header">
+          <div class="ai-result-back" id="ai-back-btn">${ICON_BACK}</div>
+          <div class="ai-result-title">${escapeHtml(action.name)}</div>
+        </div>
+        <div class="ai-loading-row">
+          <div class="ai-spinner"></div>${escapeHtml(verb || action.name)}…
+        </div>
+      </div>
+    `;
+    menu.querySelector('#ai-back-btn').addEventListener('click', () => openMenu());
   }
 
   function showResultError(msg, action) {
@@ -180,8 +261,9 @@
     menu.querySelector('#ai-back-btn').addEventListener('click', () => openMenu());
   }
 
-  function showResult(action, resultText) {
+  function showResult(action, resultText, history = []) {
     if (!menu) return;
+    const isWrite = action.mode === 'write';
     menu.innerHTML = `
       <div class="ai-result-panel">
         <div class="ai-result-header">
@@ -191,7 +273,11 @@
         <div class="ai-result-text">${escapeHtml(resultText)}</div>
         <div class="ai-result-actions">
           <button class="ai-btn" id="ai-copy-btn">Copy</button>
-          <button class="ai-btn ai-btn-primary" id="ai-apply-btn">Apply</button>
+          ${isWrite ? `<button class="ai-btn ai-btn-primary" id="ai-apply-btn">Apply</button>` : ''}
+        </div>
+        <div class="ai-refine-row">
+          <input class="ai-refine-input" id="ai-refine-input" type="text" placeholder="Refine… (e.g. make it shorter)" />
+          <button class="ai-refine-send" id="ai-refine-send" title="Refine">→</button>
         </div>
       </div>
     `;
@@ -202,9 +288,22 @@
         if (btn) { btn.textContent = 'Copied!'; setTimeout(() => { if (btn) btn.textContent = 'Copy'; }, 1500); }
       });
     });
-    menu.querySelector('#ai-apply-btn').addEventListener('click', () => {
-      applyText(resultText);
-      removeMenu();
+    if (isWrite) {
+      menu.querySelector('#ai-apply-btn').addEventListener('click', () => {
+        applyText(resultText);
+        removeMenu();
+      });
+    }
+    const refineInput = menu.querySelector('#ai-refine-input');
+    menu.querySelector('#ai-refine-send').addEventListener('click', () => {
+      const text = refineInput.value.trim();
+      if (text) refineAction(action, text, history);
+    });
+    refineInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const text = refineInput.value.trim();
+        if (text) refineAction(action, text, history);
+      }
     });
   }
 

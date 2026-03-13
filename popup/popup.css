@@ -115,6 +115,86 @@ body {
   font-weight: 500;
 }
 
+/* ── Custom Prompt Form ── */
+.custom-form {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.custom-textarea {
+  width: 100%;
+  min-height: 72px;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #1a1a2e;
+  background: #fafafa;
+  resize: none;
+  outline: none;
+  line-height: 1.45;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.custom-textarea:focus {
+  border-color: #5b50e8;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(91, 80, 232, 0.1);
+}
+
+.custom-actions { display: flex; gap: 7px; }
+
+/* ── Refine Row ── */
+.refine-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px 10px;
+  border-top: 1px solid #f0effe;
+}
+
+.refine-input {
+  flex: 1;
+  height: 28px;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #1a1a2e;
+  background: #fafafa;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.refine-input:focus {
+  border-color: #5b50e8;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(91, 80, 232, 0.1);
+}
+
+.refine-send {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  background: linear-gradient(135deg, #5b50e8 0%, #8858f0 100%);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: opacity 0.1s ease;
+}
+
+.refine-send:hover { opacity: 0.85; }
+.refine-send:active { opacity: 0.7; }
+
 /* ── Error ── */
 .error-row {
   margin: 8px 10px;

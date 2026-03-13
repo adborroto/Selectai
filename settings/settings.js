@@ -224,17 +224,19 @@ function bindEvents() {
 function addCustomAction() {
   const icon = document.getElementById('new-icon').value.trim() || '✦';
   const name = document.getElementById('new-name').value.trim();
+  const mode = document.getElementById('new-mode').value;
   const prompt = document.getElementById('new-prompt').value.trim();
 
   if (!name) { document.getElementById('new-name').focus(); return; }
   if (!prompt) { document.getElementById('new-prompt').focus(); return; }
 
   const id = 'custom_' + Date.now();
-  currentSettings.customActions.push({ id, icon, name, systemPrompt: prompt });
+  currentSettings.customActions.push({ id, icon, name, mode, systemPrompt: prompt });
   currentSettings.actionOrder.push(id);
 
   document.getElementById('new-icon').value = '';
   document.getElementById('new-name').value = '';
+  document.getElementById('new-mode').value = 'write';
   document.getElementById('new-prompt').value = '';
 
   renderActionsList();
@@ -256,6 +258,7 @@ function openEditModal(id) {
   editingActionId = id;
   document.getElementById('edit-icon').value = action.icon || '✦';
   document.getElementById('edit-name').value = action.name;
+  document.getElementById('edit-mode').value = action.mode || 'write';
   document.getElementById('edit-prompt').value = action.systemPrompt;
   document.getElementById('edit-modal').style.display = 'flex';
 }
@@ -272,6 +275,7 @@ function saveEditModal() {
 
   action.icon = document.getElementById('edit-icon').value.trim() || '✦';
   action.name = document.getElementById('edit-name').value.trim();
+  action.mode = document.getElementById('edit-mode').value;
   action.systemPrompt = document.getElementById('edit-prompt').value.trim();
 
   closeEditModal();

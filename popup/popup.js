@@ -94,6 +94,8 @@ function showEmpty() {
   document.getElementById('footer-settings')?.addEventListener('click', openSettings);
 }
 
+let activeSystemPrompt = '';
+
 function renderActionList(actions) {
   const list = document.createElement('div');
   list.className = 'action-list';
@@ -109,6 +111,16 @@ function renderActionList(actions) {
     list.appendChild(item);
   }
 
+  // Custom on-the-fly action
+  const customItem = document.createElement('div');
+  customItem.className = 'action-item custom-trigger';
+  customItem.innerHTML = `
+    <span class="action-icon">✏️</span>
+    <span class="action-label">Custom prompt…</span>
+  `;
+  customItem.addEventListener('click', showCustomInput);
+  list.appendChild(customItem);
+
   const footer = document.createElement('div');
   footer.className = 'footer';
   footer.innerHTML = `<div class="settings-link" id="settings-link">${ICON_SETTINGS}<span>Settings</span></div>`;
@@ -119,38 +131,100 @@ function renderActionList(actions) {
   root.appendChild(footer);
 }
 
-// ── Run Action ─────────────────────────────────────────────────────────────────
-function runAction(action) {
+function showCustomInput() {
   root.innerHTML = `
     ${header(selectedText)}
-    <div class="state-row"><div class="spinner"></div>${esc(action.name)}…</div>
+    <div class="custom-form">
+      <textarea class="custom-textarea" id="custom-input" placeholder="What do you want to do with this text? (Cmd+Enter to run)"></textarea>
+      <div class="custom-actions">
+        <button class="btn" id="custom-back">Back</button>
+        <button class="btn btn-primary" id="custom-send">Run</button>
+      </div>
+    </div>
   `;
+  const textarea = document.getElementById('custom-input');
+  textarea.focus();
+  document.getElementById('custom-back').addEventListener('click', () => location.reload());
+  document.getElementById('custom-send').addEventListener('click', () => {
+    const prompt = textarea.value.trim();
+    if (prompt) runAction({ id: 'custom', name: 'Custom', icon: '✏️', mode: 'write', systemPrompt: prompt });
+  });
+  textarea.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      const prompt = textarea.value.trim();
+      if (prompt) runAction({ id: 'custom', name: 'Custom', icon: '✏️', mode: 'write', systemPrompt: prompt });
+    }
+  });
+}
 
-  const systemPrompt = action.systemPrompt.replace('{{text}}', selectedText);
+// ── Run Action ─────────────────────────────────────────────────────────────────
+function runAction(action) {
+  activeSystemPrompt = action.systemPrompt.replace('{{text}}', selectedText);
+  showLoading(action);
 
   chrome.runtime.sendMessage(
-    { type: 'AI_REQUEST', systemPrompt, userText: selectedText },
+    { type: 'AI_REQUEST', systemPrompt: activeSystemPrompt, userText: selectedText, history: [] },
     (response) => {
       if (chrome.runtime.lastError || !response?.success) {
-        const msg = response?.error || 'Something went wrong.';
-        root.innerHTML = `
-          <div class="result-panel">
-            <div class="result-header">
-              <div class="result-back" id="back">${ICON_BACK}</div>
-              <div class="result-title">${esc(action.name)}</div>
-            </div>
-            <div class="error-row">${esc(msg)}</div>
-          </div>
-        `;
-        document.getElementById('back').addEventListener('click', () => location.reload());
+        showResultError(action, response?.error || 'Something went wrong.');
         return;
       }
-      showResult(action, response.result);
+      const history = [
+        { role: 'user', content: selectedText },
+        { role: 'model', content: response.result },
+      ];
+      showResult(action, response.result, history);
     }
   );
 }
 
-function showResult(action, resultText) {
+function refineAction(action, refinement, history) {
+  showLoading(action, 'Refining');
+  chrome.runtime.sendMessage(
+    { type: 'AI_REQUEST', systemPrompt: activeSystemPrompt, userText: refinement, history },
+    (response) => {
+      if (chrome.runtime.lastError || !response?.success) {
+        showResultError(action, response?.error || 'Something went wrong.');
+        return;
+      }
+      const nextHistory = [
+        ...history,
+        { role: 'user', content: refinement },
+        { role: 'model', content: response.result },
+      ];
+      showResult(action, response.result, nextHistory);
+    }
+  );
+}
+
+function showLoading(action, verb = null) {
+  root.innerHTML = `
+    <div class="result-panel">
+      <div class="result-header">
+        <div class="result-back" id="back">${ICON_BACK}</div>
+        <div class="result-title">${esc(action.name)}</div>
+      </div>
+      <div class="state-row"><div class="spinner"></div>${esc(verb || action.name)}…</div>
+    </div>
+  `;
+  document.getElementById('back').addEventListener('click', () => location.reload());
+}
+
+function showResultError(action, msg) {
+  root.innerHTML = `
+    <div class="result-panel">
+      <div class="result-header">
+        <div class="result-back" id="back">${ICON_BACK}</div>
+        <div class="result-title">${esc(action.name)}</div>
+      </div>
+      <div class="error-row">${esc(msg)}</div>
+    </div>
+  `;
+  document.getElementById('back').addEventListener('click', () => location.reload());
+}
+
+function showResult(action, resultText, history = []) {
+  const isWrite = action.mode === 'write';
   root.innerHTML = `
     <div class="result-panel">
       <div class="result-header">
@@ -160,7 +234,11 @@ function showResult(action, resultText) {
       <div class="result-text">${esc(resultText)}</div>
       <div class="result-actions">
         <button class="btn" id="copy-btn">Copy</button>
-        <button class="btn btn-primary" id="apply-btn">Apply</button>
+        ${isWrite ? `<button class="btn btn-primary" id="apply-btn">Apply</button>` : ''}
+      </div>
+      <div class="refine-row">
+        <input class="refine-input" id="refine-input" type="text" placeholder="Refine… (e.g. make it shorter)" />
+        <button class="refine-send" id="refine-send" title="Refine">→</button>
       </div>
     </div>
   `;
@@ -174,29 +252,43 @@ function showResult(action, resultText) {
     });
   });
 
-  document.getElementById('apply-btn').addEventListener('click', async () => {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (tab?.id) {
-      await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        func: (text) => {
-          const active = document.activeElement;
-          if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
-            document.execCommand('insertText', false, text);
-          } else {
-            const sel = window.getSelection();
-            if (sel?.rangeCount > 0) {
-              const range = sel.getRangeAt(0);
-              range.deleteContents();
-              range.insertNode(document.createTextNode(text));
-              sel.removeAllRanges();
+  if (isWrite) {
+    document.getElementById('apply-btn').addEventListener('click', async () => {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (tab?.id) {
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          func: (text) => {
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+              document.execCommand('insertText', false, text);
+            } else {
+              const sel = window.getSelection();
+              if (sel?.rangeCount > 0) {
+                const range = sel.getRangeAt(0);
+                range.deleteContents();
+                range.insertNode(document.createTextNode(text));
+                sel.removeAllRanges();
+              }
             }
-          }
-        },
-        args: [resultText],
-      });
+          },
+          args: [resultText],
+        });
+      }
+      window.close();
+    });
+  }
+
+  const refineInput = document.getElementById('refine-input');
+  document.getElementById('refine-send').addEventListener('click', () => {
+    const text = refineInput.value.trim();
+    if (text) refineAction(action, text, history);
+  });
+  refineInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const text = refineInput.value.trim();
+      if (text) refineAction(action, text, history);
     }
-    window.close();
   });
 }
 
