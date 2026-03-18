@@ -70,7 +70,7 @@ let selectedText = '';
   if (!response?.success || !response.actions?.length) {
     root.innerHTML = `
       ${header('')}
-      <div class="error-row">No actions configured. <a id="go-settings" style="color:#5b50e8;cursor:pointer;text-decoration:underline">Open settings →</a></div>
+      <div class="error-row">No actions configured. <a id="go-settings" class="action-link">Open settings →</a></div>
     `;
     document.getElementById('go-settings')?.addEventListener('click', openSettings);
     return;

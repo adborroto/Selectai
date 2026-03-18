@@ -81,7 +81,7 @@
         <div class="field">
           <label class="field-label">Icon &amp; Name</label>
           <div class="field-row">
-            <input type="text" id="new-icon" placeholder="🔍" style="width:54px;flex-shrink:0;text-align:center;" maxlength="2" />
+            <input type="text" id="new-icon" class="icon-input" placeholder="" maxlength="2" />
             <input type="text" id="new-name" placeholder="Action name…" />
           </div>
         </div>
@@ -95,7 +95,7 @@
         <div class="field">
           <label class="field-label">
             Prompt
-            <span class="field-hint" style="font-weight:400;margin-left:4px;">— use <code style="background:#f0effe;color:#5b50e8;padding:1px 5px;border-radius:4px;font-size:11px;">{{text}}</code> for the selection</span>
+            <span class="field-hint">— use <code class="token-pill">{{text}}</code> for the selection</span>
           </label>
           <textarea id="new-prompt" placeholder="E.g. Translate the following text to Spanish: {{text}}"></textarea>
         </div>
@@ -117,7 +117,7 @@
       <div class="field">
         <label class="field-label">Icon &amp; Name</label>
         <div class="field-row">
-          <input type="text" id="edit-icon" style="width:54px;flex-shrink:0;text-align:center;" maxlength="2" />
+          <input type="text" id="edit-icon" class="icon-input" maxlength="2" />
           <input type="text" id="edit-name" />
         </div>
       </div>
